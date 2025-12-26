@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - WoolTech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link href="https://unpkg.com/splitting@1.0.6/dist/splitting.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --warm-white: #FEFCF8;
+            --oat: #F5F1E8;
+            --mist-grey: #E8E5DD;
+            --charcoal: #2C2C2C;
+            --sage: #A8B5A0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--warm-white) 0%, var(--oat) 50%, var(--mist-grey) 100%);
+            color: var(--charcoal);
+            overflow-x: hidden;
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(20px);
+            background: rgba(254, 252, 248, 0.9);
+            border-bottom: 1px solid rgba(168, 181, 160, 0.2);
+        }
+        
+        .card-wool {
+            background: rgba(254, 252, 248, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(168, 181, 160, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .card-wool:hover {
+            background: rgba(254, 252, 248, 0.95);
+            border-color: var(--sage);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(44, 44, 44, 0.1);
+        }
+        
+        .btn-primary {
+            background: var(--warm-white);
+            color: var(--charcoal);
+            border: 2px solid var(--sage);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: var(--sage);
+            color: var(--warm-white);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(168, 181, 160, 0.3);
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(168, 181, 160, 0.3);
+        }
+        
+        .filter-btn.active {
+            background: var(--sage);
+            color: var(--warm-white);
+            border-color: var(--sage);
+        }
+        
+        .filter-btn:hover {
+            border-color: var(--sage);
+            color: var(--sage);
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .modal-backdrop {
+            background: rgba(44, 44, 44, 0.8);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: var(--warm-white);
+            border: 1px solid var(--sage);
+        }
+        
+        .size-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 0.5rem;
+        }
+        
+        .size-btn {
+            aspect-ratio: 1;
+            border: 1px solid var(--mist-grey);
+            transition: all 0.2s ease;
+        }
+        
+        .size-btn:hover {
+            border-color: var(--sage);
+            background: rgba(168, 181, 160, 0.1);
+        }
+        
+        .size-btn.selected {
+            background: var(--sage);
+            color: var(--warm-white);
+            border-color: var(--sage);
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.selected {
+            border-color: var(--charcoal);
+            transform: scale(1.1);
+        }
+        
+        #cart-count {
+            background: var(--sage);
+            color: var(--warm-white);
+            font-size: 0.75rem;
+            min-width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .cart-bounce {
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sage to-mist-grey flex items-center justify-center">
+                    <span class="text-warm-white font-bold text-sm">W</span>
+                </div>
+                <h1 class="text-xl font-bold text-charcoal">WoolTech</h1>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-charcoal hover:text-sage transition-colors">Home</a>
+                <a href="products.html" class="text-sage font-semibold">Products</a>
+                <a href="index.html#story" class="text-charcoal hover:text-sage transition-colors">Story</a>
+                <a href="index.html#technology" class="text-charcoal hover:text-sage transition-colors">Technology</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button class="p-2 text-charcoal hover:text-sage transition-colors" onclick="toggleSearch()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+                <a href="cart.html" class="relative p-2 text-charcoal hover:text-sage transition-colors" id="cart-icon">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h7a2 2 0 002-2v-4"></path>
+                    </svg>
+                    <span id="cart-count" class="hidden">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <!-- Header -->
+            <div class="text-center mb-12 reveal-up">
+                <h2 class="text-4xl md:text-5xl font-bold text-charcoal mb-4" data-splitting>
+                    Our Collection
+                </h2>
+                <p class="text-xl text-charcoal/80 max-w-2xl mx-auto">
+                    Discover the perfect blend of natural comfort and urban sophistication
+                </p>
+            </div>
+
+            <!-- Filters -->
+            <div class="mb-12 reveal-up">
+                <div class="flex flex-wrap gap-4 justify-center mb-8">
+                    <button class="filter-btn active px-6 py-2 rounded-full text-sm font-semibold" data-filter="all">
+                        All Products
+                    </button>
+                    <button class="filter-btn px-6 py-2 rounded-full text-sm font-semibold" data-filter="low-top">
+                        Low Top
+                    </button>
+                    <button class="filter-btn px-6 py-2 rounded-full text-sm font-semibold" data-filter="high-top">
+                        High Top
+                    </button>
+                    <button class="filter-btn px-6 py-2 rounded-full text-sm font-semibold" data-filter="slip-on">
+                        Slip On
+                    </button>
+                </div>
+                
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <div class="text-sm text-charcoal/70">Color:</div>
+                    <div class="flex gap-2">
+                        <div class="color-option selected" style="background: #FEFCF8; border: 1px solid #E8E5DD;" data-color="warm-white" title="Warm White"></div>
+                        <div class="color-option" style="background: #F5F1E8;" data-color="oat" title="Oat"></div>
+                        <div class="color-option" style="background: #E8E5DD;" data-color="mist-grey" title="Mist Grey"></div>
+                        <div class="color-option" style="background: #A8B5A0;" data-color="sage" title="Sage"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="product-grid" id="product-grid">
+                <!-- Products will be dynamically generated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-backdrop absolute inset-0" onclick="closeModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content relative max-w-4xl w-full rounded-2xl p-8 max-h-[90vh] overflow-y-auto">
+                <button onclick="closeModal()" class="absolute top-4 right-4 p-2 text-charcoal hover:text-sage transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <div id="modal-image" class="aspect-square bg-gradient-to-br from-oat to-mist-grey rounded-xl mb-4 flex items-center justify-center">
+                            <div class="w-48 h-48 bg-warm-white rounded-full opacity-80"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 id="modal-title" class="text-3xl font-bold text-charcoal mb-4"></h3>
+                        <p id="modal-description" class="text-charcoal/70 mb-6"></p>
+                        <div id="modal-price" class="text-3xl font-bold text-sage mb-6"></div>
+                        
+                        <!-- Size Selector -->
+                        <div class="mb-6">
+                            <h4 class="text-lg font-semibold text-charcoal mb-3">Size</h4>
+                            <div class="size-selector" id="size-selector">
+                                <!-- Sizes will be dynamically generated -->
+                            </div>
+                        </div>
+                        
+                        <!-- Color Selector -->
+                        <div class="mb-6">
+                            <h4 class="text-lg font-semibold text-charcoal mb-3">Color</h4>
+                            <div class="flex gap-3" id="color-selector">
+                                <!-- Colors will be dynamically generated -->
+                            </div>
+                        </div>
+                        
+                        <!-- Quantity -->
+                        <div class="mb-8">
+                            <h4 class="text-lg font-semibold text-charcoal mb-3">Quantity</h4>
+                            <div class="flex items-center gap-4">
+                                <button class="w-10 h-10 rounded-full border border-mist-grey flex items-center justify-center hover:border-sage transition-colors" onclick="changeQuantity(-1)">-</button>
+                                <span id="quantity" class="text-lg font-semibold">1</span>
+                                <button class="w-10 h-10 rounded-full border border-mist-grey flex items-center justify-center hover:border-sage transition-colors" onclick="changeQuantity(1)">+</button>
+                            </div>
+                        </div>
+                        
+                        <button class="btn-primary w-full py-4 rounded-full text-lg font-semibold" onclick="addToCartFromModal()">
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-sage/20">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-2 mb-6">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sage to-mist-grey flex items-center justify-center">
+                    <span class="text-warm-white font-bold text-sm">W</span>
+                </div>
+                <h4 class="text-xl font-bold text-charcoal">WoolTech</h4>
+            </div>
+            <p class="text-charcoal/60 text-sm">
+                © 2024 WoolTech. Natural wool meets urban technology.
+            </p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        // Product data
+        const products = [
+            {
+                id: 'urban-walker-1',
+                name: 'Urban Walker',
+                category: 'low-top',
+                price: 189,
+                colors: ['warm-white', 'oat'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Classic low-top design featuring premium merino wool uppers and our signature comfort sole. Perfect for daily urban adventures.',
+                features: ['Temperature regulating', 'Moisture-wicking', 'Odor resistant', 'Machine washable']
+            },
+            {
+                id: 'city-high-1',
+                name: 'City High',
+                category: 'high-top',
+                price: 219,
+                colors: ['oat', 'mist-grey'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'High-top silhouette providing enhanced ankle support and style. Engineered for urban exploration with superior comfort.',
+                features: ['Enhanced support', 'Weather resistant', 'Breathable design', 'Durable construction']
+            },
+            {
+                id: 'metro-slip-1',
+                name: 'Metro Slip',
+                category: 'slip-on',
+                price: 169,
+                colors: ['mist-grey', 'sage'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Effortless slip-on style meets premium wool comfort. Ideal for quick errands and relaxed urban living.',
+                features: ['Easy on/off', 'Flexible sole', 'Lightweight', 'Everyday comfort']
+            },
+            {
+                id: 'urban-walker-2',
+                name: 'Urban Walker Pro',
+                category: 'low-top',
+                price: 209,
+                colors: ['sage', 'warm-white'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Enhanced version of our classic Urban Walker with advanced cushioning and premium materials.',
+                features: ['Advanced cushioning', 'Premium materials', 'Enhanced durability', 'All-day comfort']
+            },
+            {
+                id: 'city-high-2',
+                name: 'City High Elite',
+                category: 'high-top',
+                price: 249,
+                colors: ['warm-white', 'oat'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Premium high-top with advanced features including waterproof treatment and thermal regulation.',
+                features: ['Waterproof treatment', 'Thermal regulation', 'Premium finish', 'Urban performance']
+            },
+            {
+                id: 'metro-slip-2',
+                name: 'Metro Slip Lite',
+                category: 'slip-on',
+                price: 149,
+                colors: ['oat', 'mist-grey'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Lightweight version of our popular Metro Slip, perfect for warm weather and travel.',
+                features: ['Ultra-lightweight', 'Travel-friendly', 'Breathable', 'Packable design']
+            },
+            {
+                id: 'urban-walker-3',
+                name: 'Urban Walker Sport',
+                category: 'low-top',
+                price: 199,
+                colors: ['mist-grey', 'sage'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Sport-inspired low-top with enhanced performance features for active urban lifestyles.',
+                features: ['Performance sole', 'Active comfort', 'Sport styling', 'Enhanced grip']
+            },
+            {
+                id: 'city-high-3',
+                name: 'City High Winter',
+                category: 'high-top',
+                price: 239,
+                colors: ['oat', 'warm-white'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Winter-ready high-top with thermal insulation and weather protection for cold climates.',
+                features: ['Thermal insulation', 'Weather protection', 'Winter grip', 'Cold climate ready']
+            },
+            {
+                id: 'metro-slip-3',
+                name: 'Metro Slip Canvas',
+                category: 'slip-on',
+                price: 159,
+                colors: ['sage', 'oat'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Canvas-style slip-on with wool accents, combining casual style with natural comfort.',
+                features: ['Canvas styling', 'Wool accents', 'Casual comfort', 'Everyday versatile']
+            },
+            {
+                id: 'urban-walker-4',
+                name: 'Urban Walker Knit',
+                category: 'low-top',
+                price: 179,
+                colors: ['warm-white', 'mist-grey'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Knit construction low-top offering maximum breathability and flexibility.',
+                features: ['Knit construction', 'Maximum breathability', 'Flexible fit', 'Lightweight design']
+            },
+            {
+                id: 'city-high-4',
+                name: 'City High Classic',
+                category: 'high-top',
+                price: 229,
+                colors: ['mist-grey', 'sage'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Timeless high-top design with classic styling and modern wool technology.',
+                features: ['Classic styling', 'Modern technology', 'Timeless design', 'Heritage quality']
+            },
+            {
+                id: 'metro-slip-4',
+                name: 'Metro Slip Eco',
+                category: 'slip-on',
+                price: 189,
+                colors: ['oat', 'sage'],
+                sizes: ['7', '8', '9', '10', '11', '12'],
+                description: 'Eco-conscious slip-on made with sustainable materials and processes.',
+                features: ['Eco-conscious', 'Sustainable materials', 'Green production', 'Earth friendly']
+            }
+        ];
+
+        let currentFilter = 'all';
+        let currentColor = 'warm-white';
+        let currentProduct = null;
+        let currentQuantity = 1;
+        let currentSize = null;
+
+        // Initialize products page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProducts();
+            initializeFilters();
+            initializeModal();
+            
+            // Initialize cart display
+            if (window.woolTechApp) {
+                window.woolTechApp.updateCartDisplay();
+            }
+        });
+
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            const filteredProducts = currentFilter === 'all' 
+                ? products 
+                : products.filter(p => p.category === currentFilter);
+
+            grid.innerHTML = '';
+
+            filteredProducts.forEach((product, index) => {
+                const productCard = createProductCard(product, index);
+                grid.appendChild(productCard);
+            });
+
+            // Animate product cards
+            anime({
+                targets: '.product-card',
+                opacity: [0, 1],
+                translateY: [30, 0],
+                delay: anime.stagger(100),
+                duration: 600,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        function createProductCard(product, index) {
+            const card = document.createElement('div');
+            card.className = 'product-card card-wool p-6 rounded-2xl cursor-pointer';
+            card.style.opacity = '0';
+            card.onclick = () => openModal(product);
+
+            const colorGradient = getColorGradient(product.colors[0]);
+
+            card.innerHTML = `
+                <div class="aspect-square bg-gradient-to-br ${colorGradient} rounded-xl mb-6 flex items-center justify-center">
+                    <div class="w-32 h-32 bg-warm-white rounded-full opacity-80"></div>
+                </div>
+                <h3 class="text-2xl font-bold text-charcoal mb-2">${product.name}</h3>
+                <p class="text-charcoal/70 mb-4">${product.description.substring(0, 80)}...</p>
+                <div class="flex items-center justify-between">
+                    <span class="text-2xl font-bold text-sage">$${product.price}</span>
+                    <button class="btn-primary px-6 py-2 rounded-full text-sm font-semibold" onclick="event.stopPropagation(); quickAddToCart('${product.id}')">
+                        Quick Add
+                    </button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function getColorGradient(color) {
+            const gradients = {
+                'warm-white': 'from-warm-white to-oat',
+                'oat': 'from-oat to-mist-grey',
+                'mist-grey': 'from-mist-grey to-sage',
+                'sage': 'from-sage to-oat'
+            };
+            return gradients[color] || 'from-warm-white to-oat';
+        }
+
+        function initializeFilters() {
+            // Category filters
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.filter;
+                    renderProducts();
+                });
+            });
+
+            // Color filters
+            document.querySelectorAll('.color-option').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.color-option').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    currentColor = this.dataset.color;
+                });
+            });
+        }
+
+        function initializeModal() {
+            // Initialize modal state
+            currentQuantity = 1;
+            currentSize = null;
+        }
+
+        function openModal(product) {
+            currentProduct = product;
+            currentQuantity = 1;
+            currentSize = product.sizes[0];
+
+            // Update modal content
+            document.getElementById('modal-title').textContent = product.name;
+            document.getElementById('modal-description').textContent = product.description;
+            document.getElementById('modal-price').textContent = `$${product.price}`;
+            document.getElementById('quantity').textContent = currentQuantity;
+
+            // Update image gradient
+            const modalImage = document.getElementById('modal-image');
+            const gradient = getColorGradient(product.colors[0]);
+            modalImage.className = `aspect-square bg-gradient-to-br ${gradient} rounded-xl mb-4 flex items-center justify-center`;
+
+            // Generate size selector
+            const sizeSelector = document.getElementById('size-selector');
+            sizeSelector.innerHTML = '';
+            product.sizes.forEach(size => {
+                const sizeBtn = document.createElement('button');
+                sizeBtn.className = `size-btn ${size === currentSize ? 'selected' : ''} rounded-lg font-semibold`;
+                sizeBtn.textContent = size;
+                sizeBtn.onclick = () => selectSize(size);
+                sizeSelector.appendChild(sizeBtn);
+            });
+
+            // Generate color selector
+            const colorSelector = document.getElementById('color-selector');
+            colorSelector.innerHTML = '';
+            product.colors.forEach(color => {
+                const colorBtn = document.createElement('div');
+                colorBtn.className = `color-option ${color === product.colors[0] ? 'selected' : ''}`;
+                colorBtn.style.background = getColorValue(color);
+                colorBtn.onclick = () => selectColor(color);
+                colorSelector.appendChild(colorBtn);
+            });
+
+            // Show modal
+            document.getElementById('product-modal').classList.remove('hidden');
+            
+            // Animate modal
+            anime({
+                targets: '.modal-content',
+                scale: [0.8, 1],
+                opacity: [0, 1],
+                duration: 300,
+                easing: 'easeOutBack'
+            });
+        }
+
+        function closeModal() {
+            anime({
+                targets: '.modal-content',
+                scale: [1, 0.8],
+                opacity: [1, 0],
+                duration: 200,
+                easing: 'easeInBack',
+                complete: () => {
+                    document.getElementById('product-modal').classList.add('hidden');
+                }
+            });
+        }
+
+        function selectSize(size) {
+            currentSize = size;
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.textContent === size) {
+                    btn.classList.add('selected');
+                }
+            });
+        }
+
+        function selectColor(color) {
+            document.querySelectorAll('.color-option').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        function changeQuantity(delta) {
+            currentQuantity = Math.max(1, currentQuantity + delta);
+            document.getElementById('quantity').textContent = currentQuantity;
+        }
+
+        function getColorValue(color) {
+            const colors = {
+                'warm-white': '#FEFCF8',
+                'oat': '#F5F1E8',
+                'mist-grey': '#E8E5DD',
+                'sage': '#A8B5A0'
+            };
+            return colors[color] || '#FEFCF8';
+        }
+
+        function addToCartFromModal() {
+            if (!currentProduct || !currentSize) {
+                showNotification('Please select a size first!');
+                return;
+            }
+
+            const cartItem = {
+                id: `${currentProduct.id}-${currentSize}`,
+                name: currentProduct.name,
+                price: currentProduct.price,
+                size: currentSize,
+                quantity: currentQuantity,
+                image: currentProduct.image || 'resources/product-showcase.png'
+            };
+
+            // Add to cart
+            let cart = JSON.parse(localStorage.getItem('wooltech-cart')) || [];
+            const existingItem = cart.find(item => item.id === cartItem.id);
+            
+            if (existingItem) {
+                existingItem.quantity += currentQuantity;
+            } else {
+                cart.push(cartItem);
+            }
+            
+            localStorage.setItem('wooltech-cart', JSON.stringify(cart));
+            
+            // Update cart display
+            if (window.woolTechApp) {
+                window.woolTechApp.updateCartDisplay();
+                window.woolTechApp.animateCartAdd();
+            }
+            
+            closeModal();
+            showNotification(`${currentProduct.name} added to cart!`);
+        }
+
+        function quickAddToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                const cartItem = {
+                    id: `${product.id}-${product.sizes[0]}`,
+                    name: product.name,
+                    price: product.price,
+                    size: product.sizes[0],
+                    quantity: 1,
+                    image: product.image || 'resources/product-showcase.png'
+                };
+
+                let cart = JSON.parse(localStorage.getItem('wooltech-cart')) || [];
+                const existingItem = cart.find(item => item.id === cartItem.id);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push(cartItem);
+                }
+                
+                localStorage.setItem('wooltech-cart', JSON.stringify(cart));
+                
+                if (window.woolTechApp) {
+                    window.woolTechApp.updateCartDisplay();
+                    window.woolTechApp.animateCartAdd();
+                }
+                
+                showNotification(`${product.name} added to cart!`);
+            }
+        }
+
+        function toggleSearch() {
+            showNotification('Search functionality coming soon!');
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-24 right-6 bg-sage text-warm-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

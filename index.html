@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WoolTech - Natural Wool Meets Urban Tech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://unpkg.com/splitting@1.0.6/dist/splitting.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --warm-white: #FEFCF8;
+            --oat: #F5F1E8;
+            --mist-grey: #E8E5DD;
+            --charcoal: #2C2C2C;
+            --sage: #A8B5A0;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--warm-white) 0%, var(--oat) 50%, var(--mist-grey) 100%);
+            color: var(--charcoal);
+            overflow-x: hidden;
+        }
+        
+        .aurora-bg {
+            background: linear-gradient(45deg, 
+                rgba(254, 252, 248, 0.9) 0%, 
+                rgba(245, 241, 232, 0.8) 25%, 
+                rgba(232, 229, 221, 0.7) 50%, 
+                rgba(245, 241, 232, 0.8) 75%, 
+                rgba(254, 252, 248, 0.9) 100%);
+            background-size: 400% 400%;
+            animation: aurora 15s ease-in-out infinite;
+        }
+        
+        @keyframes aurora {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .wool-texture {
+            background-image: url('resources/wool-texture-bg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(20px);
+            background: rgba(254, 252, 248, 0.9);
+            border-bottom: 1px solid rgba(168, 181, 160, 0.2);
+        }
+        
+        .hero-image {
+            background-image: url('resources/hero-sneakers.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .brand-story-bg {
+            background-image: url('resources/brand-story.png');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .product-showcase-bg {
+            background-image: url('resources/product-showcase.png');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(44, 44, 44, 0.1);
+        }
+        
+        .hover-tilt {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        .hover-tilt:hover {
+            transform: rotateX(5deg) rotateY(5deg) translateZ(10px);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, var(--charcoal) 0%, var(--sage) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-primary {
+            background: var(--warm-white);
+            color: var(--charcoal);
+            border: 2px solid var(--sage);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: var(--sage);
+            color: var(--warm-white);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(168, 181, 160, 0.3);
+        }
+        
+        .card-wool {
+            background: rgba(254, 252, 248, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(168, 181, 160, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .card-wool:hover {
+            background: rgba(254, 252, 248, 0.95);
+            border-color: var(--sage);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(44, 44, 44, 0.1);
+        }
+        
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .splitting .char {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        #cart-count {
+            background: var(--sage);
+            color: var(--warm-white);
+            font-size: 0.75rem;
+            min-width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .cart-bounce {
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="aurora-bg">
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sage to-mist-grey flex items-center justify-center">
+                    <span class="text-warm-white font-bold text-sm">W</span>
+                </div>
+                <h1 class="text-xl font-bold text-charcoal">WoolTech</h1>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="text-charcoal hover:text-sage transition-colors">Home</a>
+                <a href="products.html" class="text-charcoal hover:text-sage transition-colors">Products</a>
+                <a href="#story" class="text-charcoal hover:text-sage transition-colors">Story</a>
+                <a href="#technology" class="text-charcoal hover:text-sage transition-colors">Technology</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button class="p-2 text-charcoal hover:text-sage transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+                <a href="cart.html" class="relative p-2 text-charcoal hover:text-sage transition-colors" id="cart-icon">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h7a2 2 0 002-2v-4"></path>
+                    </svg>
+                    <span id="cart-count" class="hidden">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20">
+        <div class="absolute inset-0 hero-image opacity-30"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 text-center">
+            <div class="mb-8">
+                <h2 class="text-6xl md:text-8xl font-bold text-gradient mb-6" data-splitting>
+                    Natural Wool
+                </h2>
+                <h3 class="text-4xl md:text-6xl font-bold text-charcoal mb-8" data-splitting>
+                    Meets Urban Tech
+                </h3>
+                <div class="text-xl md:text-2xl text-charcoal/80 mb-12 max-w-3xl mx-auto">
+                    <span id="typed-text"></span>
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                <a href="products.html" class="btn-primary px-8 py-4 rounded-full text-lg font-semibold hover-lift">
+                    Explore Collection
+                </a>
+                <button class="px-8 py-4 rounded-full text-lg font-semibold text-charcoal border-2 border-charcoal/20 hover:border-sage hover:text-sage transition-all hover-lift" onclick="scrollToTechnology()">
+                    Discover Technology
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brand Story Section -->
+    <section id="story" class="py-20 relative">
+        <div class="absolute inset-0 brand-story-bg opacity-20"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal-up">
+                <h3 class="text-4xl md:text-5xl font-bold text-charcoal mb-6" data-splitting>
+                    Crafted for Urban Living
+                </h3>
+                <p class="text-xl text-charcoal/80 max-w-3xl mx-auto leading-relaxed">
+                    Where traditional craftsmanship meets modern innovation, our wool sneakers redefine urban footwear through the perfect harmony of natural materials and cutting-edge technology.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <div class="card-wool p-8 rounded-2xl text-center reveal-up">
+                    <div class="w-16 h-16 bg-sage/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-8 h-8 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                    </div>
+                    <h4 class="text-2xl font-bold text-charcoal mb-4">Natural Comfort</h4>
+                    <p class="text-charcoal/70 leading-relaxed">
+                        Merino wool's natural temperature regulation keeps your feet comfortable in any season, from summer heat to winter chill.
+                    </p>
+                </div>
+                
+                <div class="card-wool p-8 rounded-2xl text-center reveal-up">
+                    <div class="w-16 h-16 bg-sage/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-8 h-8 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h4 class="text-2xl font-bold text-charcoal mb-4">Urban Performance</h4>
+                    <p class="text-charcoal/70 leading-relaxed">
+                        Engineered for city life with moisture-wicking, odor-resistant properties that keep up with your daily adventures.
+                    </p>
+                </div>
+                
+                <div class="card-wool p-8 rounded-2xl text-center reveal-up">
+                    <div class="w-16 h-16 bg-sage/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-8 h-8 text-sage" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.752 21.001A4.5 4.5 0 0116.5 12.75a4.5 4.5 0 01-1.897 3.726L4.752 21.001zM4.5 3.75a3 3 0 00-3 3v10.5a3 3 0 003 3h15a3 3 0 003-3V6.75a3 3 0 00-3-3h-15z"></path>
+                        </svg>
+                    </div>
+                    <h4 class="text-2xl font-bold text-charcoal mb-4">Sustainable Choice</h4>
+                    <p class="text-charcoal/70 leading-relaxed">
+                        100% renewable, biodegradable merino wool that's ethically sourced and crafted with environmental responsibility.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Showcase -->
+    <section id="technology" class="py-20">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal-up">
+                <h3 class="text-4xl md:text-5xl font-bold text-charcoal mb-6" data-splitting>
+                    Wool Technology Explorer
+                </h3>
+                <p class="text-xl text-charcoal/80 max-w-3xl mx-auto">
+                    Discover the science behind our revolutionary wool technology
+                </p>
+            </div>
+            
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="reveal-up">
+                    <div id="wool-chart" class="w-full h-96 card-wool rounded-2xl p-6"></div>
+                </div>
+                
+                <div class="space-y-8 reveal-up">
+                    <div class="tech-item" data-tech="temperature">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-sage/20 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-2xl">🌡️</span>
+                            </div>
+                            <h4 class="text-2xl font-bold text-charcoal">Temperature Regulation</h4>
+                        </div>
+                        <p class="text-charcoal/70 leading-relaxed">
+                            Merino wool naturally regulates temperature, keeping your feet warm in winter and cool in summer through its unique fiber structure.
+                        </p>
+                    </div>
+                    
+                    <div class="tech-item" data-tech="moisture">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-sage/20 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-2xl">💧</span>
+                            </div>
+                            <h4 class="text-2xl font-bold text-charcoal">Moisture Management</h4>
+                        </div>
+                        <p class="text-charcoal/70 leading-relaxed">
+                            Absorbs up to 35% of its weight in moisture without feeling wet, keeping your feet dry and comfortable all day.
+                        </p>
+                    </div>
+                    
+                    <div class="tech-item" data-tech="odor">
+                        <div class="flex items-center mb-4">
+                            <div class="w-12 h-12 bg-sage/20 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-2xl">🌿</span>
+                            </div>
+                            <h4 class="text-2xl font-bold text-charcoal">Odor Resistance</h4>
+                        </div>
+                        <p class="text-charcoal/70 leading-relaxed">
+                            Natural antimicrobial properties prevent odor-causing bacteria, keeping your sneakers fresh wear after wear.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section id="products" class="py-20">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal-up">
+                <h3 class="text-4xl md:text-5xl font-bold text-charcoal mb-6" data-splitting>
+                    Featured Collection
+                </h3>
+                <p class="text-xl text-charcoal/80 max-w-3xl mx-auto">
+                    Experience the perfect blend of natural comfort and urban style
+                </p>
+            </div>
+            
+            <div class="splide" id="product-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="card-wool p-6 rounded-2xl hover-tilt">
+                                <div class="aspect-square bg-wool-texture rounded-xl mb-6 flex items-center justify-center">
+                                    <div class="w-32 h-32 bg-gradient-to-br from-warm-white to-oat rounded-full opacity-80"></div>
+                                </div>
+                                <h4 class="text-2xl font-bold text-charcoal mb-2">Urban Walker</h4>
+                                <p class="text-charcoal/70 mb-4">Classic low-top design in premium merino wool</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-2xl font-bold text-sage">$189</span>
+                                    <button class="btn-primary px-6 py-2 rounded-full text-sm font-semibold" onclick="addToCart('urban-walker', 'Urban Walker', 189)">
+                                        Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="splide__slide">
+                            <div class="card-wool p-6 rounded-2xl hover-tilt">
+                                <div class="aspect-square bg-wool-texture rounded-xl mb-6 flex items-center justify-center">
+                                    <div class="w-32 h-32 bg-gradient-to-br from-oat to-mist-grey rounded-full opacity-80"></div>
+                                </div>
+                                <h4 class="text-2xl font-bold text-charcoal mb-2">City High</h4>
+                                <p class="text-charcoal/70 mb-4">High-top silhouette for urban adventures</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-2xl font-bold text-sage">$219</span>
+                                    <button class="btn-primary px-6 py-2 rounded-full text-sm font-semibold" onclick="addToCart('city-high', 'City High', 219)">
+                                        Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                        
+                        <li class="splide__slide">
+                            <div class="card-wool p-6 rounded-2xl hover-tilt">
+                                <div class="aspect-square bg-wool-texture rounded-xl mb-6 flex items-center justify-center">
+                                    <div class="w-32 h-32 bg-gradient-to-br from-mist-grey to-sage rounded-full opacity-80"></div>
+                                </div>
+                                <h4 class="text-2xl font-bold text-charcoal mb-2">Metro Slip</h4>
+                                <p class="text-charcoal/70 mb-4">Effortless slip-on style for daily wear</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-2xl font-bold text-sage">$169</span>
+                                    <button class="btn-primary px-6 py-2 rounded-full text-sm font-semibold" onclick="addToCart('metro-slip', 'Metro Slip', 169)">
+                                        Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="products.html" class="btn-primary px-8 py-4 rounded-full text-lg font-semibold hover-lift">
+                    View All Products
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sustainability Metrics -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal-up">
+                <h3 class="text-4xl md:text-5xl font-bold text-charcoal mb-6" data-splitting>
+                    Sustainable Impact
+                </h3>
+                <p class="text-xl text-charcoal/80 max-w-3xl mx-auto">
+                    Every pair contributes to a more sustainable future
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="text-center reveal-up">
+                    <div class="text-4xl font-bold text-sage mb-2" data-count="100">0</div>
+                    <div class="text-sm text-charcoal/70">% Renewable Wool</div>
+                </div>
+                <div class="text-center reveal-up">
+                    <div class="text-4xl font-bold text-sage mb-2" data-count="75">0</div>
+                    <div class="text-sm text-charcoal/70">% Less Water Usage</div>
+                </div>
+                <div class="text-center reveal-up">
+                    <div class="text-4xl font-bold text-sage mb-2" data-count="90">0</div>
+                    <div class="text-sm text-charcoal/70">% Biodegradable</div>
+                </div>
+                <div class="text-center reveal-up">
+                    <div class="text-4xl font-bold text-sage mb-2" data-count="50">0</div>
+                    <div class="text-sm text-charcoal/70">% Carbon Reduction</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-sage/20">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-2 mb-6">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sage to-mist-grey flex items-center justify-center">
+                    <span class="text-warm-white font-bold text-sm">W</span>
+                </div>
+                <h4 class="text-xl font-bold text-charcoal">WoolTech</h4>
+            </div>
+            <p class="text-charcoal/60 text-sm">
+                © 2024 WoolTech. Natural wool meets urban technology.
+            </p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
